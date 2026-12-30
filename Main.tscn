@@ -1,0 +1,118 @@
+[gd_scene format=3 uid="uid://i47nmn1nf81w"]
+
+[ext_resource type="Script" uid="uid://dyroloafnjg2t" path="res://Scripts/Player.cs" id="1_fos0i"]
+[ext_resource type="Script" uid="uid://co2k5klntmiem" path="res://Scripts/Enemy.cs" id="2_fos0i"]
+[ext_resource type="Script" uid="uid://duaeb41k1kuwv" path="res://Scripts/Health.cs" id="2_lgr22"]
+[ext_resource type="Script" uid="uid://cwg4r5el4djlk" path="res://Scripts/StateMachine.cs" id="3_3dxm6"]
+[ext_resource type="Script" uid="uid://caxk0jcujls2j" path="res://Scripts/PlayerAttack.cs" id="3_wkp8b"]
+[ext_resource type="Script" uid="uid://bqxwitucfg77l" path="res://Scripts/PatrolState.cs" id="4_lgr22"]
+[ext_resource type="Script" uid="uid://u8qnx82cqh8n" path="res://Scripts/ChaseState.cs" id="5_3dxm6"]
+[ext_resource type="Script" uid="uid://djm25e0gshpk" path="res://Scripts/EnemyVisual.cs" id="5_20pc6"]
+[ext_resource type="Script" uid="uid://gsvp7156mycq" path="res://Scripts/AttackState.cs" id="7_trn2v"]
+[ext_resource type="Script" uid="uid://cgngctxun30lc" path="res://Scripts/RetreatState.cs" id="8_03owx"]
+[ext_resource type="Script" uid="uid://c8gtf03guynga" path="res://Scripts/RecoverState.cs" id="9_wkp8b"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_8vrlf"]
+size = Vector3(20, 1, 20)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1vivr"]
+size = Vector3(20, 1, 20)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_1vivr"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8vrlf"]
+albedo_color = Color(0.12156863, 1, 0.96862745, 1)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_v5gy4"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_qbdty"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_auskg"]
+
+[node name="Main" type="Node3D" unique_id=1781600385]
+
+[node name="Floor" type="StaticBody3D" parent="." unique_id=184596996]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Floor" unique_id=32735846]
+mesh = SubResource("BoxMesh_8vrlf")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor" unique_id=1624932418]
+shape = SubResource("BoxShape3D_1vivr")
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=489561629]
+transform = Transform3D(1, 0, 0, 0, 0.64278764, 0.76604444, 0, -0.76604444, 0.64278764, 0, 12, 10)
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=2091800997]
+transform = Transform3D(0.8660254, -0.43301272, 0.24999999, 0, 0.49999997, 0.86602545, -0.5, -0.75, 0.43301266, 0, 0, 0)
+
+[node name="Player" type="CharacterBody3D" parent="." unique_id=1226555082 node_paths=PackedStringArray("Health")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1, 0)
+script = ExtResource("1_fos0i")
+Health = NodePath("Health")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Player" unique_id=2072432501]
+mesh = SubResource("CapsuleMesh_1vivr")
+surface_material_override/0 = SubResource("StandardMaterial3D_8vrlf")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player" unique_id=716532577]
+shape = SubResource("CapsuleShape3D_v5gy4")
+
+[node name="Health" type="Node" parent="Player" unique_id=423118910]
+script = ExtResource("2_lgr22")
+
+[node name="PlayerAttack" type="Node" parent="Player" unique_id=1428117421 node_paths=PackedStringArray("_player", "_enemy")]
+script = ExtResource("3_wkp8b")
+_player = NodePath("..")
+_enemy = NodePath("../../Enemy")
+
+[node name="Enemy" type="CharacterBody3D" parent="." unique_id=905951230 node_paths=PackedStringArray("Target", "_visual", "Health")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1, 0)
+script = ExtResource("2_fos0i")
+Target = NodePath("../Player")
+_visual = NodePath("EnemyVisual")
+Health = NodePath("Health")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Enemy" unique_id=480222910]
+mesh = SubResource("CapsuleMesh_qbdty")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Enemy" unique_id=2070583117]
+shape = SubResource("CapsuleShape3D_auskg")
+
+[node name="Health" type="Node" parent="Enemy" unique_id=2099181352]
+script = ExtResource("2_lgr22")
+
+[node name="EnemyVisual" type="Node" parent="Enemy" unique_id=1531401172 node_paths=PackedStringArray("_mesh")]
+script = ExtResource("5_20pc6")
+_mesh = NodePath("../MeshInstance3D")
+
+[node name="StateMachine" type="Node" parent="Enemy" unique_id=2133119517 node_paths=PackedStringArray("Enemy", "_initialState")]
+script = ExtResource("3_3dxm6")
+Enemy = NodePath("..")
+_initialState = NodePath("PatrolState")
+
+[node name="PatrolState" type="Node" parent="Enemy/StateMachine" unique_id=938325248 node_paths=PackedStringArray("_points")]
+script = ExtResource("4_lgr22")
+_points = [NodePath("../../../Markers/Marker3D"), NodePath("../../../Markers/Marker3D2"), NodePath("../../../Markers/Marker3D3")]
+
+[node name="ChaseState" type="Node" parent="Enemy/StateMachine" unique_id=2121184731]
+script = ExtResource("5_3dxm6")
+
+[node name="AttackState" type="Node" parent="Enemy/StateMachine" unique_id=1571264812]
+script = ExtResource("7_trn2v")
+
+[node name="RetreatState" type="Node" parent="Enemy/StateMachine" unique_id=1140848610]
+script = ExtResource("8_03owx")
+
+[node name="RecoverState" type="Node" parent="Enemy/StateMachine" unique_id=442002718]
+script = ExtResource("9_wkp8b")
+
+[node name="Markers" type="Node" parent="." unique_id=112367767]
+
+[node name="Marker3D" type="Marker3D" parent="Markers" unique_id=1861028170]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.9394794, 0, 7.2636156)
+
+[node name="Marker3D2" type="Marker3D" parent="Markers" unique_id=1309105837]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14378595, 4.7683716e-07, -0.08813667)
+
+[node name="Marker3D3" type="Marker3D" parent="Markers" unique_id=928216998]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.736874, 4.7683716e-07, -8.478394)
